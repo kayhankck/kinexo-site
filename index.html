@@ -1,822 +1,1143 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KINEXO — Otonom AI Uygulama & Oyun Fabrikası</title>
-  <meta name="description" content="Kinexo, mobil uygulama ve oyun piyasasındaki yükselen fırsatları erkenden tespit eden, analiz eden ve çoklu yapay zekâ ajanlarıyla otonom olarak ürün geliştiren yeni nesil bir AI şirketidir." />
-  <meta property="og:title" content="KINEXO — Autonomous AI App & Game Factory" />
-  <meta property="og:description" content="Tek bir uygulama geliştirmiyoruz. Sürekli yeni uygulamalar keşfeden ve üreten otonom bir şirket kuruyoruz." />
+  <title>Kinexo — Otonom AI Fabrikası &amp; Agent Komuta Paneli</title>
+  <meta name="description" content="Tek bir komuta paneli üzerinden uzman AI Agent'ları 7/24 orkestre eden otonom AI fabrikası altyapısı. Kendi AI fabrikanızı kurmak için talep oluşturun." />
+  <meta property="og:title" content="Kinexo — Otonom AI Fabrikası" />
+  <meta property="og:description" content="Siz yönetin, AI kadronuz üretsin. Kuruma özel izole AI komuta paneli lisansı." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://kinexo.app" />
   <style>
     :root {
-      --bg: #070a12;
-      --surface: #0e1322;
-      --card: #131a2e;
-      --border: #222d4a;
-      --text: #e6edf7;
-      --muted: #8b9bb8;
-      --indigo: #6366f1;
-      --cyan: #22d3ee;
-      --emerald: #10b981;
-      --amber: #f59e0b;
-      --claude: #d97757;
-      --codex: #10a37f;
-      --gemini: #4285f4;
+      --bg: #070608;
+      --surface: #0e090b;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-warm: rgba(253, 230, 138, 0.14);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --subtle: #71717a;
+      --crimson: #e11d48;
+      --crimson-dark: #dc2626;
+      --gold: #fcd34d;
+      --emerald: #34d399;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; color-scheme: dark; }
     body {
-      background: radial-gradient(circle at 20% 0%, rgba(99,102,241,0.14), transparent 42%),
-                  radial-gradient(circle at 85% 15%, rgba(34,211,238,0.10), transparent 38%),
-                  var(--bg);
+      background-color: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       line-height: 1.6;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Ambient Glows */
+    .glow-top {
+      pointer-events: none;
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 560px;
+      background: radial-gradient(ellipse 65% 55% at 50% -12%, rgba(225, 29, 72, 0.22), rgba(245, 158, 11, 0.09) 48%, transparent 78%);
+      z-index: 0;
+    }
+    .glow-right {
+      pointer-events: none;
+      position: fixed;
+      right: -160px;
+      top: 34%;
+      width: 440px;
+      height: 440px;
+      border-radius: 9999px;
+      background: rgba(245, 158, 11, 0.08);
+      filter: blur(140px);
+      z-index: 0;
+    }
+    .glow-left {
+      pointer-events: none;
+      position: fixed;
+      bottom: -120px;
+      left: -120px;
+      width: 420px;
+      height: 420px;
+      border-radius: 9999px;
+      background: rgba(190, 18, 60, 0.1);
+      filter: blur(140px);
+      z-index: 0;
     }
 
-    .container { max-width: 1140px; margin: 0 auto; padding: 0 22px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .container-narrow { max-width: 1024px; margin: 0 auto; padding: 0 24px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
-    /* Nav */
+    /* Header */
     header {
       position: sticky;
       top: 0;
-      z-index: 40;
-      backdrop-filter: blur(14px);
-      background: rgba(7, 10, 18, 0.82);
-      border-bottom: 1px solid rgba(34, 45, 74, 0.75);
+      z-index: 30;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(7, 6, 8, 0.85);
+      backdrop-filter: blur(18px);
     }
     .nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 68px;
+      padding: 16px 0;
       gap: 16px;
     }
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: #fff;
+      gap: 10px;
+      user-select: none;
     }
-    .brand-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #6366f1, #22d3ee);
-      display: grid;
-      place-items: center;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-weight: 800;
-      font-size: 18px;
-      box-shadow: 0 0 24px rgba(99, 102, 241, 0.35);
+    .brand-wordmark {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: #ffffff;
     }
-    .brand-text strong { font-size: 16px; letter-spacing: 0.08em; display: block; line-height: 1.1; }
-    .brand-text span { font-size: 11px; color: var(--muted); }
-
-    .nav-links {
+    .nav-actions {
       display: flex;
       align-items: center;
       gap: 24px;
     }
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 500;
-      transition: color .2s;
-    }
-    .nav-links a:hover { color: #fff; }
-
-    .nav-actions { display: flex; align-items: center; gap: 10px; }
-    .lang-btn {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
+    .nav-link {
       font-size: 12px;
+      color: var(--muted);
+      transition: color 0.18s ease;
+    }
+    .nav-link:hover { color: #ffffff; }
+    .nav-link-panel {
+      font-size: 12px;
+      color: #d4d4d8;
+      transition: color 0.18s ease;
+    }
+    .nav-link-panel:hover { color: #ffffff; }
+
+    .btn-crimson {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 0;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #e11d48, #dc2626);
+      color: #ffffff;
       font-weight: 600;
       cursor: pointer;
+      box-shadow: 0 0 24px -4px rgba(225, 29, 72, 0.65);
+      transition: filter 0.18s ease, transform 0.18s ease;
     }
-    .lang-btn:hover { color: #fff; border-color: var(--indigo); }
+    .btn-crimson:hover { filter: brightness(1.1); }
+    .btn-crimson:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 8px 16px; font-size: 12px; }
+    .btn-lg { padding: 14px 28px; font-size: 14px; }
 
-    .btn-primary {
+    .btn-ghost {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: linear-gradient(135deg, #6366f1, #4f46e5);
-      color: #fff;
-      text-decoration: none;
-      padding: 9px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.28);
-      transition: transform .15s, box-shadow .15s;
-    }
-    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(99, 102, 241, 0.4); }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface);
-      color: var(--text);
-      text-decoration: none;
-      padding: 11px 18px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      justify-content: center;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.03);
+      color: #e4e4e7;
       font-size: 14px;
-      font-weight: 600;
-      transition: border-color .15s, background .15s;
+      font-weight: 500;
+      padding: 14px 28px;
+      transition: all 0.18s ease;
     }
-    .btn-secondary:hover { border-color: var(--indigo); background: var(--card); }
+    .btn-ghost:hover {
+      border-color: rgba(251, 113, 133, 0.4);
+      background: rgba(244, 63, 94, 0.08);
+      color: #ffffff;
+    }
+
+    main { position: relative; z-index: 10; }
 
     /* Hero */
-    .hero { padding: 72px 0 48px; }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      gap: 36px;
-      align-items: center;
-    }
-    .eyebrow {
+    .hero { padding: 104px 0 92px; }
+    .hero-center { max-width: 760px; margin: 0 auto; text-align: center; }
+    .eyebrow-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(99, 102, 241, 0.35);
-      background: rgba(99, 102, 241, 0.12);
-      color: #a5b4fc;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 18px;
+      border-radius: 9999px;
+      border: 1px solid rgba(252, 211, 77, 0.25);
+      background: rgba(244, 63, 94, 0.09);
+      padding: 5px 14px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: #fde68a;
     }
-    .dot-live {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 10px var(--emerald);
-      animation: pulse 1.8s infinite;
+    .dot-crimson {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #f43f5e;
     }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
-
     h1 {
-      font-size: clamp(32px, 4.4vw, 52px);
-      line-height: 1.12;
-      letter-spacing: -0.025em;
-      font-weight: 800;
-      color: #fff;
-      margin-bottom: 18px;
+      margin-top: 24px;
+      font-size: clamp(36px, 5.4vw, 60px);
+      font-weight: 600;
+      line-height: 1.07;
+      letter-spacing: -0.035em;
+      color: #ffffff;
     }
-    .gradient-text {
-      background: linear-gradient(90deg, #818cf8, #22d3ee, #34d399);
+    .hero-gradient {
+      display: block;
+      background: linear-gradient(90deg, #fde68a, #fecdd3, #fb7185);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
-    .hero-desc {
-      font-size: 16px;
-      color: var(--muted);
-      max-width: 560px;
-      margin-bottom: 26px;
+    .hero-sub {
+      margin: 24px auto 0;
+      max-width: 660px;
+      font-size: 15px;
+      line-height: 1.68;
+      color: rgba(212, 212, 216, 0.85);
     }
-    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
-
-    .model-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-    .model-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      color: #cbd5e1;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .model-dot { width: 8px; height: 8px; border-radius: 50%; }
-
-    /* Live Pixel Factory Preview Card */
-    .factory-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    }
-    .factory-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      padding: 0 4px;
-      font-size: 12px;
-    }
-    .factory-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      color: #e2e8f0;
-    }
-    .factory-badge {
-      font-family: ui-monospace, monospace;
-      font-size: 11px;
-      color: var(--cyan);
-      background: rgba(34, 211, 238, 0.1);
-      border: 1px solid rgba(34, 211, 238, 0.25);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-    canvas#factoryCanvas {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      display: block;
-      border-radius: 10px;
-      border: 1px solid #1e293b;
-      background: #090d18;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-    }
-    .factory-footer {
-      margin-top: 10px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--muted);
-      padding: 0 4px;
-    }
-
-    /* Metrics Strip */
-    .metrics {
-      margin: 24px 0 64px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-    }
-    .metric {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-    }
-    .metric-val {
-      font-size: 28px;
-      font-weight: 800;
-      color: #fff;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .metric-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
-
-    /* Sections */
-    section.block { padding: 56px 0; }
-    .section-head { margin-bottom: 30px; max-width: 680px; }
-    .section-tag {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--cyan);
-      margin-bottom: 8px;
-    }
-    h2 {
-      font-size: clamp(24px, 3vw, 34px);
-      font-weight: 800;
-      color: #fff;
-      letter-spacing: -0.02em;
-      margin-bottom: 10px;
-    }
-    .section-sub { font-size: 15px; color: var(--muted); }
-
-    /* Pipeline Grid */
-    .pipeline {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-    .step-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
-      position: relative;
-    }
-    .step-num {
-      font-family: ui-monospace, monospace;
-      font-size: 12px;
-      font-weight: 700;
-      color: #818cf8;
-      background: rgba(99, 102, 241, 0.14);
-      border: 1px solid rgba(99, 102, 241, 0.3);
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
-      margin-bottom: 12px;
-    }
-    .step-card h3 { font-size: 16px; color: #fff; margin-bottom: 8px; }
-    .step-card p { font-size: 13px; color: var(--muted); }
-
-    /* Departments Grid */
-    .depts {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-    }
-    .dept-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      transition: border-color .2s, transform .2s;
-    }
-    .dept-card:hover { border-color: var(--indigo); transform: translateY(-2px); }
-    .dept-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-    .dept-dot { width: 10px; height: 10px; border-radius: 3px; }
-    .dept-model {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      color: #fff;
-      font-family: ui-monospace, monospace;
-    }
-    .dept-card h3 { font-size: 14px; color: #fff; margin-bottom: 6px; }
-    .dept-card p { font-size: 12px; color: var(--muted); }
-
-    /* Manifesto / CTA Box */
-    .cta-box {
-      margin: 36px 0 64px;
-      background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(34,211,238,0.10));
-      border: 1px solid rgba(99, 102, 241, 0.35);
-      border-radius: 20px;
-      padding: 40px 32px;
+    .hero-ctas {
+      margin-top: 36px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 24px;
+      justify-content: center;
+      gap: 14px;
     }
-    .cta-box h2 { margin-bottom: 8px; }
-    .cta-box p { color: #cbd5e1; max-width: 600px; font-size: 15px; }
+    .hero-micro {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--subtle);
+    }
 
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 28px 0 40px;
-      color: var(--muted);
-      font-size: 13px;
+    /* Command Surface Preview */
+    .console-wrap {
+      position: relative;
+      margin: 72px auto 0;
+      max-width: 1024px;
     }
-    .foot-row {
+    .console-halo {
+      pointer-events: none;
+      position: absolute;
+      inset: -12px;
+      border-radius: 28px;
+      background: linear-gradient(90deg, rgba(225, 29, 72, 0.2), rgba(245, 158, 11, 0.12), rgba(185, 28, 28, 0.15));
+      filter: blur(28px);
+    }
+    .console-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--border-warm);
+      background: rgba(14, 9, 11, 0.96);
+      box-shadow: 0 32px 90px -24px rgba(0, 0, 0, 0.9);
+    }
+    .console-rim {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(90deg, transparent, rgba(244, 63, 94, 0.75) 45%, transparent);
+    }
+    .console-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 14px 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .console-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: #e4e4e7;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #f43f5e;
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.85);
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .console-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+    }
+    .console-col { padding: 24px; }
+    .console-col + .console-col { border-left: 1px solid rgba(255, 255, 255, 0.06); display: flex; flex-direction: column; justify-content: space-between; }
+    .console-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    .unit-list { display: flex; flex-direction: column; gap: 8px; }
+    .unit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.015);
+      padding: 10px 14px;
+      transition: all 0.45s ease;
+    }
+    .unit-row.active {
+      border-color: rgba(244, 63, 94, 0.42);
+      background: linear-gradient(90deg, rgba(225, 29, 72, 0.12), rgba(244, 63, 94, 0.04), transparent);
+    }
+    .unit-left { display: flex; align-items: center; gap: 12px; }
+    .unit-code { font-size: 10px; color: var(--subtle); transition: color 0.4s; }
+    .unit-row.active .unit-code { color: var(--gold); }
+    .unit-name { font-size: 12px; font-weight: 500; color: #f4f4f5; }
+    .unit-right { display: flex; align-items: center; gap: 16px; font-size: 10px; }
+    .unit-load { color: var(--subtle); }
+    .unit-state { color: var(--subtle); letter-spacing: 0.08em; }
+    .unit-row.active .unit-state { color: #ffffff; }
+
+    .stream-list { display: flex; flex-direction: column; gap: 12px; }
+    .stream-item {
+      border-left: 2px solid rgba(255, 255, 255, 0.08);
+      padding-left: 12px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--subtle);
+      transition: all 0.4s ease;
+    }
+    .stream-item.active {
+      border-left-color: #f43f5e;
+      color: #f4f4f5;
+    }
+
+    .gate-box {
+      margin-top: 24px;
+      border-radius: 12px;
+      border: 1px solid rgba(252, 211, 77, 0.22);
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.09), rgba(245, 158, 11, 0.04));
+      padding: 14px;
+    }
+    .gate-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .gate-reset {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      font-size: 10px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .gate-text { margin-top: 6px; font-size: 12px; line-height: 1.55; color: #e4e4e7; }
+    .gate-actions { margin-top: 12px; display: flex; gap: 8px; }
+    .gate-btn-approve {
+      border: 0;
+      border-radius: 6px;
+      background: #e11d48;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    .gate-btn-approve:hover { background: #f43f5e; }
+    .gate-btn-delegate {
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.04);
+      color: #e4e4e7;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    .gate-btn-delegate:hover { border-color: rgba(251, 113, 133, 0.45); color: #ffffff; }
+
+    /* Trust Strip */
+    .trust-grid {
+      margin: 40px auto 0;
+      max-width: 1024px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .trust-card {
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.015);
+      padding: 14px 16px;
+    }
+    .trust-title { font-size: 12px; font-weight: 500; color: #f4f4f5; }
+    .trust-sub { margin-top: 3px; font-size: 11px; color: var(--subtle); }
+
+    /* Sections */
+    .section {
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 96px 0;
+      scroll-margin-top: 72px;
+    }
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+    .pillar-card {
+      border-radius: 16px;
+      border: 1px solid rgba(253, 230, 138, 0.09);
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.05), transparent);
+      padding: 24px;
+      transition: border-color 0.2s ease;
+    }
+    .pillar-card:hover { border-color: rgba(252, 211, 77, 0.3); }
+    .pillar-num { font-size: 12px; color: rgba(252, 211, 77, 0.9); }
+    .pillar-title { margin-top: 12px; font-size: 18px; font-weight: 500; color: #ffffff; letter-spacing: -0.02em; }
+    .pillar-body { margin-top: 10px; font-size: 14px; line-height: 1.65; color: var(--muted); }
+
+    .contrast-grid {
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .contrast-old {
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.015);
+      padding: 24px;
+    }
+    .contrast-new {
+      border-radius: 16px;
+      border: 1px solid rgba(252, 211, 77, 0.25);
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.11), rgba(245, 158, 11, 0.04), transparent);
+      padding: 24px;
+    }
+    .contrast-label { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
+    .contrast-list { list-style: none; margin-top: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+
+    /* Scenarios */
+    .scenarios-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .section-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(252, 211, 77, 0.9);
+    }
+    .section-title {
+      margin-top: 10px;
+      font-size: clamp(24px, 3.2vw, 32px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+    .scenario-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .scenario-tab {
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--muted);
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .scenario-tab:hover { border-color: rgba(251, 113, 133, 0.32); color: #e4e4e7; }
+    .scenario-tab.active {
+      border-color: rgba(244, 63, 94, 0.7);
+      background: rgba(225, 29, 72, 0.2);
+      color: #ffffff;
+    }
+    .scenario-card {
+      margin-top: 32px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(12, 9, 11, 0.95);
+      padding: 32px;
+    }
+    .scenario-card-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      padding-bottom: 20px;
     }
-    footer a { color: #a5b4fc; text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
+    .scenario-headline { font-size: 18px; font-weight: 500; color: #ffffff; }
+    .scenario-agents { font-size: 11px; color: rgba(252, 211, 77, 0.85); }
+    .scenario-steps {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .step-label { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
+    .step-text { margin-top: 8px; font-size: 14px; line-height: 1.62; color: #d4d4d8; }
+    .scenario-foot {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      padding-top: 20px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .scenario-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gold);
+    }
+    .scenario-cta:hover { color: #fef08a; }
 
-    @media (max-width: 960px) {
-      .hero-grid { grid-template-columns: 1fr; }
-      .metrics { grid-template-columns: repeat(2, 1fr); }
-      .pipeline { grid-template-columns: 1fr; }
-      .depts { grid-template-columns: repeat(2, 1fr); }
-      .nav-links { display: none; }
+    /* Request Form Section */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 48px;
+      align-items: start;
     }
-    @media (max-width: 520px) {
-      .depts { grid-template-columns: 1fr; }
-      .metrics { grid-template-columns: 1fr; }
+    .form-pitch { margin-top: 16px; font-size: 14px; line-height: 1.68; color: var(--muted); }
+    .form-steps {
+      margin-top: 32px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      padding-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .form-card {
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(12, 9, 11, 0.96);
+      padding: 32px;
+      box-shadow: 0 24px 70px -24px rgba(0, 0, 0, 0.85);
+    }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; margin-bottom: 6px; font-size: 12px; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #070608;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #ffffff;
+      outline: none;
+      transition: border-color 0.18s ease;
+    }
+    .field input::placeholder, .field textarea::placeholder { color: #52525b; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: rgba(244, 63, 94, 0.55); }
+    .field textarea { resize: none; }
+    .form-submit {
+      width: 100%;
+      border-radius: 8px;
+      padding: 13px 20px;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .form-note { margin-top: 12px; text-align: center; font-size: 11px; color: var(--subtle); }
+    .form-error {
+      margin-bottom: 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      background: rgba(244, 63, 94, 0.1);
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #fda4af;
+      display: none;
+    }
+    .form-success {
+      display: none;
+      padding: 40px 12px;
+      text-align: center;
+    }
+    .ref-badge {
+      display: inline-block;
+      margin-top: 20px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 6px 16px;
+      font-size: 12px;
+      color: #e4e4e7;
+    }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 10;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 32px 0;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--subtle);
+    }
+    .footer-links { display: flex; align-items: center; gap: 24px; }
+    .footer-links a:hover { color: #e4e4e7; }
+
+    @media (max-width: 860px) {
+      .nav-link { display: none; }
+      .console-grid, .pillars-grid, .contrast-grid, .scenario-steps, .form-grid { grid-template-columns: 1fr; }
+      .console-col + .console-col { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+      .trust-grid { grid-template-columns: repeat(2, 1fr); }
+      .field-row { grid-template-columns: 1fr; }
+      .hero { padding: 72px 0 64px; }
+      .section { padding: 68px 0; }
+      .form-card, .scenario-card { padding: 22px; }
     }
   </style>
 </head>
 <body>
+  <div class="glow-top" aria-hidden="true"></div>
+  <div class="glow-right" aria-hidden="true"></div>
+  <div class="glow-left" aria-hidden="true"></div>
+
+  <!-- HEADER -->
   <header>
-    <div class="container nav">
-      <a class="brand" href="#">
-        <div class="brand-mark">K</div>
-        <div class="brand-text">
-          <strong>KINEXO</strong>
-          <span data-i18n="brandSub">Autonomous AI App Factory</span>
-        </div>
-      </a>
-
-      <nav class="nav-links">
-        <a href="#pipeline" data-i18n="navHow">Nasıl Çalışır?</a>
-        <a href="#departments" data-i18n="navDepts">AI Departmanları</a>
-        <a href="#vision" data-i18n="navVision">Vizyon</a>
-      </nav>
-
-      <div class="nav-actions">
-        <button id="langToggle" class="lang-btn" type="button">EN</button>
-        <a class="btn-primary" href="https://panel.kinexo.app" target="_blank" rel="noopener">
-          <span data-i18n="founderPanel">Kurucu Paneli</span> →
+    <div class="container">
+      <div class="nav">
+        <a href="#" class="brand" aria-label="Kinexo Ana Sayfa">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M16 2.5L27.5 9.15L22.3 12.15L16 8.5L9.7 12.15L4.5 9.15L16 2.5Z" fill="#FFFFFF" />
+            <path d="M4.5 11.45L9.7 14.45V21.75L15.1 24.85V29.5L4.5 23.35V11.45Z" fill="#E4E4E7" fill-opacity="0.88" />
+            <path d="M27.5 11.45V23.35L16.9 29.5V24.85L22.3 21.75V14.45L27.5 11.45Z" fill="#FFFFFF" fill-opacity="0.72" />
+            <path d="M16 11.2L20.2 13.62V18.48L16 20.9L11.8 18.48V13.62L16 11.2Z" fill="#E11D48" />
+          </svg>
+          <span class="brand-wordmark">KINEXO</span>
         </a>
+
+        <div class="nav-actions">
+          <a href="#mimari" class="nav-link">Mimari</a>
+          <a href="#senaryolar" class="nav-link">Senaryolar</a>
+          <a href="#talep" class="nav-link">Lisans Talebi</a>
+          <a href="https://panel.kinexo.app" class="nav-link-panel">Panel Girişi</a>
+          <a href="#talep" class="btn-crimson btn-sm">Erişim İste ↗</a>
+        </div>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <!-- Hero -->
+  <main>
+    <!-- HERO -->
     <section class="hero">
-      <div class="hero-grid">
-        <div>
-          <div class="eyebrow">
-            <span class="dot-live"></span>
-            <span data-i18n="eyebrow">7/24 Piyasa Tarayan Otonom AI Şirketi</span>
+      <div class="container">
+        <div class="hero-center">
+          <div class="eyebrow-pill mono">
+            <span class="dot-crimson"></span>
+            Autonomous AI Factory
           </div>
+
           <h1>
-            <span data-i18n="heroTitle1">Tek bir uygulama değil,</span><br />
-            <span class="gradient-text" data-i18n="heroTitle2">uygulama üreten bir AI fabrikası.</span>
+            Otonom AI Fabrikası.
+            <span class="hero-gradient">Siz Yönetin, AI Kadronuz Üretsin.</span>
           </h1>
-          <p class="hero-desc" data-i18n="heroDesc">
-            Kinexo; mobil uygulama ve oyun piyasasında yükselişe geçen fırsatları erkenden tespit eden, ticari potansiyellerini analiz eden ve çoklu yapay zekâ çalışanlarıyla tasarım, kodlama, test ve yayın süreçlerini otonom olarak yürüten yeni nesil bir yazılım şirketidir.
+
+          <p class="hero-sub">
+            Tek tek komut yazılan sohbet araçları değil; araştırma, üretim ve denetimi kendi arasında yürüten, raporlayan ve kritik kararları onayınıza sunan size özel bir AI şirket kadrosu. Kendi üretim hatlarımız gizlidir; ancak bu panel seçili kurumlar için lisanslanır.
           </p>
-          <div class="hero-cta">
-            <a class="btn-primary" href="https://panel.kinexo.app" target="_blank" rel="noopener">
-              <span data-i18n="ctaPanel">Kurucu Kontrol Merkezine Gir</span> →
-            </a>
-            <a class="btn-secondary" href="#pipeline" data-i18n="ctaHow">
-              Üretim Hattını İncele
-            </a>
+
+          <div class="hero-ctas">
+            <a href="#talep" class="btn-crimson btn-lg">Özel Demo &amp; Erişim İste ↗</a>
+            <a href="#mimari" class="btn-ghost">Nasıl Çalışır?</a>
           </div>
-          <div class="model-pills">
-            <span class="model-pill"><span class="model-dot" style="background:var(--claude)"></span>Claude · Strateji & Analiz</span>
-            <span class="model-pill"><span class="model-dot" style="background:var(--codex)"></span>OpenAI Codex · Kod & QA</span>
-            <span class="model-pill"><span class="model-dot" style="background:var(--gemini)"></span>Gemini · Trend & Tasarım</span>
-          </div>
+
+          <p class="hero-micro">NDA kapsamında birebir gösterim · 24 saat içinde dönüş</p>
         </div>
 
-        <!-- Live Animated Pixel Factory Preview -->
-        <div class="factory-card">
-          <div class="factory-top">
-            <div class="factory-title">
-              <span class="dot-live"></span>
-              <span data-i18n="officeTitle">Kinexo Piksel Sanal Ofis — Canlı Simülasyon</span>
+        <!-- COMMAND SURFACE PREVIEW -->
+        <div class="console-wrap">
+          <div class="console-halo" aria-hidden="true"></div>
+          <div class="console-card">
+            <div class="console-rim"></div>
+            <div class="console-bar">
+              <div class="console-bar-left mono">
+                <span class="pulse-dot"></span>
+                <span>KINEXO COMMAND SURFACE</span>
+              </div>
+              <span class="mono" style="font-size:10px;letter-spacing:0.16em;color:#71717a;">ÜRETİM VERİLERİ GİZLİDİR</span>
             </div>
-            <span class="factory-badge">8 DEPT · 10 AI</span>
+
+            <div class="console-grid">
+              <div class="console-col">
+                <div class="console-col-head mono">
+                  <span style="color:rgba(252,211,77,0.85);">Otonom Birimler</span>
+                  <span style="color:#a1a1aa;">7/24 · MULTI-LLM</span>
+                </div>
+                <div class="unit-list" id="unitList">
+                  <div class="unit-row active" data-idx="0">
+                    <div class="unit-left"><span class="unit-code mono">UNIT-01</span><span class="unit-name">İstihbarat &amp; Analiz</span></div>
+                    <div class="unit-right mono"><span class="unit-load">92%</span><span class="unit-state">AKTİF</span></div>
+                  </div>
+                  <div class="unit-row" data-idx="1">
+                    <div class="unit-left"><span class="unit-code mono">UNIT-02</span><span class="unit-name">Sistem Mimarisi</span></div>
+                    <div class="unit-right mono"><span class="unit-load">84%</span><span class="unit-state">DEVİR</span></div>
+                  </div>
+                  <div class="unit-row" data-idx="2">
+                    <div class="unit-left"><span class="unit-code mono">UNIT-03</span><span class="unit-name">Otonom Üretim</span></div>
+                    <div class="unit-right mono"><span class="unit-load">97%</span><span class="unit-state">AKTİF</span></div>
+                  </div>
+                  <div class="unit-row" data-idx="3">
+                    <div class="unit-left"><span class="unit-code mono">UNIT-04</span><span class="unit-name">Kalite &amp; Güvenlik</span></div>
+                    <div class="unit-right mono"><span class="unit-load">78%</span><span class="unit-state">DENETİM</span></div>
+                  </div>
+                  <div class="unit-row" data-idx="4">
+                    <div class="unit-left"><span class="unit-code mono">UNIT-05</span><span class="unit-name">Yönetişim &amp; Kurul</span></div>
+                    <div class="unit-right mono"><span class="unit-load">100%</span><span class="unit-state">ONAY</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="console-col">
+                <div>
+                  <div class="console-col-head mono">
+                    <span style="color:#a1a1aa;">Komuta Akışı</span>
+                    <span style="color:var(--emerald);">SENKRONİZE</span>
+                  </div>
+                  <div class="stream-list" id="streamList">
+                    <div class="stream-item mono active">01 · Görev paketi doğrulandı → üretim hattına yönlendirildi</div>
+                    <div class="stream-item mono">02 · Çoklu model denetimi tamamlandı (sapma: %0.0)</div>
+                    <div class="stream-item mono">03 · Politika ve güvenlik eşikleri onaylandı</div>
+                    <div class="stream-item mono">04 · Çıktı paketi kurul onay katmanına iletildi</div>
+                  </div>
+                </div>
+
+                <div class="gate-box">
+                  <div class="gate-top mono">
+                    <span id="gateStatus">ONAYINIZ BEKLENİYOR</span>
+                    <button type="button" id="gateReset" class="gate-reset mono" style="display:none;">Sıfırla</button>
+                  </div>
+                  <p class="gate-text" id="gateText">
+                    Genel Müdür AI yeni üretim çıktısını denetimden geçirdi. Canlıya alınsın mı?
+                  </p>
+                  <div class="gate-actions" id="gateActions">
+                    <button type="button" class="gate-btn-approve" id="btnApprove">Onayla</button>
+                    <button type="button" class="gate-btn-delegate" id="btnDelegate">Delege Et</button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <canvas id="factoryCanvas" width="560" height="350"></canvas>
-          <div class="factory-footer">
-            <span data-i18n="officeFootLeft">Ajanlar arası otonom görev & düzeltme akışı</span>
-            <span>panel.kinexo.app</span>
+        </div>
+
+        <!-- TRUST STRIP -->
+        <div class="trust-grid">
+          <div class="trust-card">
+            <div class="trust-title">Tam İzole Kurulum</div>
+            <div class="trust-sub">Yalnızca kurumunuza özel altyapı</div>
+          </div>
+          <div class="trust-card">
+            <div class="trust-title">Sıfır Veri Paylaşımı</div>
+            <div class="trust-sub">Verileriniz dış modelleri eğitmez</div>
+          </div>
+          <div class="trust-card">
+            <div class="trust-title">Tam Denetim İzi</div>
+            <div class="trust-sub">Her ajan adımı kayıt altında</div>
+          </div>
+          <div class="trust-card">
+            <div class="trust-title">Günler İçinde Canlı</div>
+            <div class="trust-sub">Aylar süren geliştirme yok</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Audit Metrics -->
-    <section class="metrics" aria-label="Sistem Metrikleri">
-      <div class="metric">
-        <div class="metric-val">17.603+</div>
-        <div class="metric-label" data-i18n="m1">Takip Edilen Uygulama & Oyun</div>
-      </div>
-      <div class="metric">
-        <div class="metric-val">153.000+</div>
-        <div class="metric-label" data-i18n="m2">İşlenen Mağaza Sıralama Kaydı</div>
-      </div>
-      <div class="metric">
-        <div class="metric-val">58.000+</div>
-        <div class="metric-label" data-i18n="m3">Toplanan Piyasa Sinyali</div>
-      </div>
-      <div class="metric">
-        <div class="metric-val">8</div>
-        <div class="metric-label" data-i18n="m4">Uzmanlaşmış Otonom AI Departmanı</div>
-      </div>
-    </section>
+    <!-- THREE PILLARS & CONTRAST -->
+    <section id="mimari" class="section">
+      <div class="container-narrow">
+        <div class="pillars-grid">
+          <div class="pillar-card">
+            <span class="pillar-num mono">01</span>
+            <h2 class="pillar-title">Size Özel &amp; Gizli Panel</h2>
+            <p class="pillar-body">Her kurum yalnızca kendisine ait, izole bir panele sahip olur. Tüm bilgileriniz ve üretim çıktılarınız tam gizlilikle saklanır.</p>
+          </div>
+          <div class="pillar-card">
+            <span class="pillar-num mono">02</span>
+            <h2 class="pillar-title">Her Yerden Canlı İzleme</h2>
+            <p class="pillar-body">Otonom AI çalışanlarınızı dilediğiniz yerden anlık olarak izleyin. 7/24 kesintisiz ilerleyen üretimi tek ekrandan takip edin.</p>
+          </div>
+          <div class="pillar-card">
+            <span class="pillar-num mono">03</span>
+            <h2 class="pillar-title">Esnek Delegasyon &amp; Onay</h2>
+            <p class="pillar-body">İşleri AI çalışanlarınıza güvenle delege edin veya dilerseniz her kritik kararda doğrudan son onaycı siz olun.</p>
+          </div>
+        </div>
 
-    <!-- How the Factory Works -->
-    <section id="pipeline" class="block">
-      <div class="section-head">
-        <div class="section-tag" data-i18n="pipeTag">Otonom Üretim Hattı</div>
-        <h2 data-i18n="pipeTitle">Fikirden App Store & Google Play'e 6 Adımda</h2>
-        <p class="section-sub" data-i18n="pipeSub">
-          İnsan kurucular günlük operasyonlarla uğraşmak yerine yalnızca yatırım kararlarına ve stratejiye odaklanır.
-        </p>
-      </div>
-
-      <div class="pipeline">
-        <div class="step-card">
-          <span class="step-num">01 · RADAR</span>
-          <h3 data-i18n="s1t">Erken Trend Tespiti</h3>
-          <p data-i18n="s1d">Piyasa araştırma ajanları mağaza sıralamalarını ve büyüme anomalilerini düzenli tarayarak henüz yükselişe geçen nişleri yakalar.</p>
-        </div>
-        <div class="step-card">
-          <span class="step-num">02 · ANALİZ</span>
-          <h3 data-i18n="s2t">Rakip, Yorum & Gelir Modellemesi</h3>
-          <p data-i18n="s2d">Kullanıcı şikayetleri, büyüme hızı, tahmini aylık gelir ve geliştirme maliyeti analiz edilerek her fırsat 100 üzerinden puanlanır.</p>
-        </div>
-        <div class="step-card">
-          <span class="step-num">03 · YATIRIM KAPISI</span>
-          <h3 data-i18n="s3t">Kurucu Oylaması & Onay</h3>
-          <p data-i18n="s3d">Kurucu ortaklar yönetim panelinden fırsat raporlarını inceler, yorum yapar, ek araştırma ister ve yatırım onayı verir.</p>
-        </div>
-        <div class="step-card">
-          <span class="step-num">04 · ÜRETİM</span>
-          <h3 data-i18n="s4t">Otonom Tasarım & Kodlama</h3>
-          <p data-i18n="s4d">Onaylanan proje ürün yöneticisi tarafından görevlere bölünür; tasarım ve yazılım/oyun ajanları paralel geliştirme yapar.</p>
-        </div>
-        <div class="step-card">
-          <span class="step-num">05 · KALİTE KONTROL</span>
-          <h3 data-i18n="s5t">Otonom QA & Düzeltme Döngüsü</h3>
-          <p data-i18n="s5d">QA ajanları hataları ve performans darboğazlarını tespit edip geliştirici ajanlardan otomatik düzeltme ister.</p>
-        </div>
-        <div class="step-card">
-          <span class="step-num">06 · YAYIN & BÜYÜME</span>
-          <h3 data-i18n="s6t">Mağaza Yayını & Canlı Takip</h3>
-          <p data-i18n="s6d">ASO ve pazarlama hazırlıkları tamamlanarak ürün mağazalarda yayınlanır; indirme, gelir, gider ve geri bildirimler anlık izlenir.</p>
+        <div class="contrast-grid">
+          <div class="contrast-old">
+            <div class="contrast-label mono" style="color:#71717a;">Sıradan AI Sohbet Araçları</div>
+            <ul class="contrast-list" style="color:#71717a;">
+              <li>— Her adım için tek tek manuel komut gerekir</li>
+              <li>— Birimler arası görev devri ve denetim yoktur</li>
+              <li>— Veriler ve iş akışları dağınık kalır</li>
+            </ul>
+          </div>
+          <div class="contrast-new">
+            <div class="contrast-label mono" style="color:var(--gold);">Kinexo AI Fabrikası</div>
+            <ul class="contrast-list" style="color:#e4e4e7;">
+              <li>+ Birbirine iş devreden, 7/24 çalışan otonom kadro</li>
+              <li>+ Her yerden canlı izleme, delegasyon ve onay kapıları</li>
+              <li>+ Yalnızca size özel, tam gizli ve izole komuta paneli</li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 8 AI Departments -->
-    <section id="departments" class="block">
-      <div class="section-head">
-        <div class="section-tag" data-i18n="deptTag">Çoklu Model Organizasyonu</div>
-        <h2 data-i18n="deptTitle">Gerçek Bir Şirket Gibi Çalışan 8 AI Departmanı</h2>
-        <p class="section-sub" data-i18n="deptSub">
-          Her departman kendi uzmanlığına en uygun yapay zekâ modeliyle çalışır; ajanlar birbirine görev devreder ve çalışmaları karşılıklı denetler.
-        </p>
-      </div>
+    <!-- CONCRETE SCENARIOS -->
+    <section id="senaryolar" class="section">
+      <div class="container-narrow">
+        <div class="scenarios-head">
+          <div>
+            <p class="section-eyebrow mono">Somut Senaryolar</p>
+            <h2 class="section-title">Panelinizde Neler Çalışabilir?</h2>
+          </div>
+          <div class="scenario-tabs" id="scenarioTabs">
+            <button type="button" class="scenario-tab active" data-scenario="software_product">Yazılım &amp; Ürün</button>
+            <button type="button" class="scenario-tab" data-scenario="marketing_growth">Pazarlama &amp; Büyüme</button>
+            <button type="button" class="scenario-tab" data-scenario="finance_data">Finans &amp; İstihbarat</button>
+            <button type="button" class="scenario-tab" data-scenario="operations_support">E-Ticaret &amp; Operasyon</button>
+          </div>
+        </div>
 
-      <div class="depts">
-        <div class="dept-card">
-          <div class="dept-top"><span class="dept-dot" style="background:#8b5cf6"></span><span class="dept-model" style="background:var(--claude)">Claude</span></div>
-          <h3 data-i18n="d1t">CEO & Şirket Yönetimi</h3>
-          <p data-i18n="d1d">Strateji önceliklendirme, yatırım önerisi sunumu ve departmanlar arası koordinasyon.</p>
-        </div>
-        <div class="dept-card">
-          <div class="dept-top"><span class="dept-dot" style="background:#06b6d4"></span><span class="dept-model" style="background:var(--gemini)">Gemini</span></div>
-          <h3 data-i18n="d2t">Piyasa & Trend Araştırma</h3>
-          <p data-i18n="d2d">App Store ve Google Play'de erken yükseliş sinyallerini ve yeni kategori trendlerini yakalama.</p>
-        </div>
-        <div class="dept-card">
-          <div class="dept-top"><span class="dept-dot" style="background:#f59e0b"></span><span class="dept-model" style="background:var(--claude)">Claude</span></div>
-          <h3 data-i18n="d3t">Rakip & Finans Analizi</h3>
-          <p data-i18n="d3d">Gelir/maliyet projeksiyonu, rakip zayıflıkları ve yatırım geri dönüş (ROI) puanlaması.</p>
-        </div>
-        <div class="dept-card">
-          <div class="dept-top"><span class="dept-dot" style="background:#ec4899"></span><span class="dept-model" style="background:var(--claude)">Claude</span></div>
-          <h3 data-i18n="d4t">Ürün Yönetimi</h3>
-          <p data-i18n="d4d">MVP kapsamı, kullanıcı akışları, farklılaşma stratejisi ve sprint görev dağılımı.</p>
-        </div>
-        <div class="dept-card">
-          <div class="dept-top"><span class="dept-dot" style="background:#10b981"></span><span class="dept-model" style="background:var(--codex)">Codex</span></div>
-          <h3 data-i18n="d5t">Yazılım & Oyun Geliştirme</h3>
-          <p data-i18n="d5d">iOS, Android ve oyun mekaniklerinin uçtan uca otonom kodlanması ve optimizasyonu.</p>
-        </div>
-        <div class="dept-card">
-          <div class="dept-top"><span class="dept-dot" style="background:#f97316"></span><span class="dept-model" style="background:var(--gemini)">Gemini</span></div>
-          <h3 data-i18n="d6t">Tasarım Ekibi</h3>
-          <p data-i18n="d6d">UI/UX ekran tasarımları, uygulama ikonları, oyun varlıkları ve mağaza görselleri.</p>
-        </div>
-        <div class="dept-card">
-          <div class="dept-top"><span class="dept-dot" style="background:#ef4444"></span><span class="dept-model" style="background:var(--codex)">Codex</span></div>
-          <h3 data-i18n="d7t">Test & Kalite Kontrol</h3>
-          <p data-i18n="d7d">Otomatik testler, bellek/performans denetimi ve geliştiricilere doğrudan düzeltme talepleri.</p>
-        </div>
-        <div class="dept-card">
-          <div class="dept-top"><span class="dept-dot" style="background:#3b82f6"></span><span class="dept-model" style="background:var(--claude)">Claude</span></div>
-          <h3 data-i18n="d8t">Pazarlama & ASO</h3>
-          <p data-i18n="d8d">Çoklu dil mağaza optimizasyonu, lansman metinleri ve organik büyüme kampanyaları.</p>
+        <div class="scenario-card">
+          <div class="scenario-card-top">
+            <h3 class="scenario-headline" id="scHeadline">Fikirden Canlı Ürüne Otonom Geliştirme Hattı</h3>
+            <span class="scenario-agents mono" id="scAgents">Mimar AI · Geliştirici AI · QA &amp; Güvenlik AI</span>
+          </div>
+
+          <div class="scenario-steps">
+            <div>
+              <div class="step-label mono" style="color:#71717a;">01 · Başlangıç</div>
+              <p class="step-text" id="scTrigger">Yeni ürün hedefi veya teknik ister panele tanımlanır.</p>
+            </div>
+            <div>
+              <div class="step-label mono" style="color:#fb7185;">02 · Otonom Çalışma</div>
+              <p class="step-text" id="scAuto" style="color:#f4f4f5;">Analist, mimar, yazılım ve test ajanları sırayla görev devrederek kodu, arayüzü ve testleri 7/24 üretir.</p>
+            </div>
+            <div>
+              <div class="step-label mono" style="color:var(--emerald);">03 · Onay &amp; Teslimat</div>
+              <p class="step-text" id="scControl">Canlıya çıkış öncesi güvenlik ve kalite özeti önünüze düşer; tek tıkla onaylar veya revizyon istersiniz.</p>
+            </div>
+          </div>
+
+          <div class="scenario-foot">
+            <span>Bu hat yalnızca bir örnektir — kendi iş akışınıza göre sıfırdan kurgulanabilir.</span>
+            <a href="#talep" class="scenario-cta" id="scSelectBtn">Bu senaryo için talep oluştur ↗</a>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Vision CTA -->
-    <section id="vision" class="cta-box">
-      <div>
-        <h2 data-i18n="ctaTitle">Minimum Müdahale, Sürekli Ürün Üretimi</h2>
-        <p data-i18n="ctaDesc">
-          Kinexo, düşük işletme maliyetiyle çalışan ve sürekli yeni mobil uygulama & oyun fırsatlarını gelire dönüştüren otonom bir şirket altyapısıdır.
-        </p>
+    <!-- REQUEST FORM -->
+    <section id="talep" class="section">
+      <div class="container-narrow">
+        <div class="form-grid">
+          <div>
+            <p class="section-eyebrow mono">Özel Lisanslama</p>
+            <h2 class="section-title">Kendi AI Fabrikanızı Kurun.</h2>
+            <p class="form-pitch">
+              Sıfırdan aylar sürecek altyapı kurmadan, günler içinde yalnızca size özel komuta panelinizle otonom üretime geçin. Başvurunuzun ardından gizlilik sözleşmesi kapsamında birebir demo paylaşılır.
+            </p>
+            <div class="form-steps">
+              <div>· 1. Adım — NDA kapsamında birebir gizli demo</div>
+              <div>· 2. Adım — Günler içinde izole panel kurulumu</div>
+              <div>· 3. Adım — 7/24 otonom üretim ve canlı yönetim</div>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div id="formSuccess" class="form-success">
+              <div style="font-size:32px;color:var(--emerald);">✓</div>
+              <h3 style="margin-top:12px;font-size:18px;font-weight:500;color:#ffffff;">Talebiniz Alındı</h3>
+              <p style="margin:8px auto 0;max-width:340px;font-size:14px;color:var(--muted);">
+                Başvurunuz incelemeye alındı. Ekibimiz en kısa sürede sizinle iletişime geçecektir.
+              </p>
+              <div class="ref-badge mono" id="refCode">KNX-0000</div>
+              <div style="margin-top:20px;">
+                <button type="button" id="newRequestBtn" style="background:none;border:0;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer;">
+                  Yeni talep oluştur
+                </button>
+              </div>
+            </div>
+
+            <form id="factoryForm">
+              <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+                <label for="fWebsite">Website</label>
+                <input id="fWebsite" name="website" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+              <div id="formError" class="form-error"></div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="fFullName">Ad Soyad</label>
+                  <input id="fFullName" name="fullName" type="text" required minlength="2" placeholder="Ad Soyad" />
+                </div>
+                <div class="field">
+                  <label for="fEmail">İş E-postası</label>
+                  <input id="fEmail" name="email" type="email" required placeholder="ad@sirket.com" />
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="fCompany">Şirket</label>
+                  <input id="fCompany" name="company" type="text" required minlength="2" placeholder="Kurum adı" />
+                </div>
+                <div class="field">
+                  <label for="fPhone">Telefon (Opsiyonel)</label>
+                  <input id="fPhone" name="phone" type="tel" placeholder="+90" />
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="fUseCase">Fabrika Alanı</label>
+                  <select id="fUseCase" name="useCase">
+                    <option value="full_ai_company">Çoklu Departmanlı Otonom AI Şirketi</option>
+                    <option value="software_product">Yazılım &amp; Dijital Ürün Fabrikası</option>
+                    <option value="marketing_growth">Pazarlama, İçerik &amp; Büyüme Operasyonu</option>
+                    <option value="finance_data">Finans, Araştırma &amp; Veri Analitiği</option>
+                    <option value="operations_support">E-Ticaret &amp; Operasyon Otomasyonu</option>
+                    <option value="custom">Özel Sektörel AI Fabrikası</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="fScale">Hedef Ölçek</label>
+                  <select id="fScale" name="teamScale">
+                    <option value="starter_5_15">5–15 AI Agent (Butik Fabrika)</option>
+                    <option value="growth_15_50" selected>15–50 AI Agent (Kurumsal Operasyon)</option>
+                    <option value="enterprise_50_plus">50+ AI Agent (Özel Altyapı &amp; Lisans)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="fNotes">Kısa Not (Opsiyonel)</label>
+                <textarea id="fNotes" name="notes" rows="3" placeholder="Kurmak istediğiniz otonom süreç hakkında kısa bilgi"></textarea>
+              </div>
+
+              <button type="submit" id="submitBtn" class="btn-crimson form-submit">
+                Özel Demo &amp; Lisans Bilgisi İste ↗
+              </button>
+              <p class="form-note">Bilgileriniz gizli tutulur · 24 saat içinde NDA kapsamında dönüş yapılır.</p>
+            </form>
+          </div>
+        </div>
       </div>
-      <a class="btn-primary" href="https://panel.kinexo.app" target="_blank" rel="noopener">
-        <span data-i18n="ctaBtn">Kurucu Paneline Git (panel.kinexo.app)</span> →
-      </a>
     </section>
   </main>
 
   <footer>
-    <div class="container foot-row">
-      <div>© 2026 <strong>KINEXO</strong> — Autonomous AI App &amp; Game Factory</div>
-      <div style="display:flex; gap:18px;">
-        <a href="https://panel.kinexo.app" target="_blank" rel="noopener">panel.kinexo.app</a>
-        <a href="https://api.kinexo.app/api/health" target="_blank" rel="noopener">API Status</a>
+    <div class="container">
+      <div class="footer-inner">
+        <span class="brand">
+          <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M16 2.5L27.5 9.15L22.3 12.15L16 8.5L9.7 12.15L4.5 9.15L16 2.5Z" fill="#FFFFFF" />
+            <path d="M4.5 11.45L9.7 14.45V21.75L15.1 24.85V29.5L4.5 23.35V11.45Z" fill="#E4E4E7" fill-opacity="0.88" />
+            <path d="M27.5 11.45V23.35L16.9 29.5V24.85L22.3 21.75V14.45L27.5 11.45Z" fill="#FFFFFF" fill-opacity="0.72" />
+            <path d="M16 11.2L20.2 13.62V18.48L16 20.9L11.8 18.48V13.62L16 11.2Z" fill="#E11D48" />
+          </svg>
+          <span class="brand-wordmark" style="font-size:13px;">KINEXO</span>
+        </span>
+        <div class="footer-links">
+          <span>© 2026 Kinexo</span>
+          <a href="https://panel.kinexo.app">Panel Girişi</a>
+        </div>
       </div>
     </div>
   </footer>
 
   <script>
-    // Animated Miniature Pixel-Art AI Factory Canvas
     (function () {
-      const canvas = document.getElementById("factoryCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const W = canvas.width, H = canvas.height;
+      // 1. Live Command Surface Pulse
+      var units = document.querySelectorAll("#unitList .unit-row");
+      var streams = document.querySelectorAll("#streamList .stream-item");
+      var pulseIdx = 0;
+      setInterval(function () {
+        pulseIdx = (pulseIdx + 1) % units.length;
+        units.forEach(function (el, i) { el.classList.toggle("active", i === pulseIdx); });
+        streams.forEach(function (el, i) { el.classList.toggle("active", i === pulseIdx % streams.length); });
+      }, 3200);
 
-      const rooms = [
-        { name: "CEO", color: "#8b5cf6", x: 14, y: 14, w: 124, h: 150 },
-        { name: "TREND", color: "#06b6d4", x: 150, y: 14, w: 124, h: 150 },
-        { name: "ANALİZ", color: "#f59e0b", x: 286, y: 14, w: 124, h: 150 },
-        { name: "ÜRÜN", color: "#ec4899", x: 422, y: 14, w: 124, h: 150 },
-        { name: "DEV", color: "#10b981", x: 14, y: 186, w: 124, h: 150 },
-        { name: "TASARIM", color: "#f97316", x: 150, y: 186, w: 124, h: 150 },
-        { name: "QA", color: "#ef4444", x: 286, y: 186, w: 124, h: 150 },
-        { name: "ASO", color: "#3b82f6", x: 422, y: 186, w: 124, h: 150 },
-      ];
+      // 2. Interactive Approval / Delegation Gate
+      var gateStatus = document.getElementById("gateStatus");
+      var gateText = document.getElementById("gateText");
+      var gateActions = document.getElementById("gateActions");
+      var gateReset = document.getElementById("gateReset");
 
-      const agents = [
-        { name: "Atlas", room: 0, x: 76, y: 102, shirt: "#7c3aed", target: 2 },
-        { name: "Nova", room: 1, x: 192, y: 94, shirt: "#0891b2", target: 2 },
-        { name: "Vega", room: 2, x: 348, y: 102, shirt: "#d97706", target: 0 },
-        { name: "Lira", room: 3, x: 484, y: 102, shirt: "#db2777", target: 4 },
-        { name: "Koda", room: 4, x: 76, y: 274, shirt: "#059669", target: 6 },
-        { name: "Mina", room: 5, x: 212, y: 274, shirt: "#ea580c", target: 3 },
-        { name: "Shield", room: 6, x: 348, y: 274, shirt: "#dc2626", target: 4 },
-        { name: "Echo", room: 7, x: 484, y: 274, shirt: "#2563eb", target: null },
-      ];
-
-      let tick = 0;
-      function draw() {
-        tick++;
-        ctx.fillStyle = "#090d18";
-        ctx.fillRect(0, 0, W, H);
-
-        // Hallway stripe
-        ctx.fillStyle = "#131c31";
-        ctx.fillRect(0, 168, W, 14);
-
-        for (const r of rooms) {
-          ctx.fillStyle = "#0f172a";
-          ctx.fillRect(r.x, r.y, r.w, r.h);
-          ctx.strokeStyle = "#243150";
-          ctx.lineWidth = 2;
-          ctx.strokeRect(r.x, r.y, r.w, r.h);
-
-          ctx.fillStyle = r.color;
-          ctx.fillRect(r.x, r.y, r.w, 20);
-          ctx.fillStyle = "#fff";
-          ctx.font = "bold 10px monospace";
-          ctx.textAlign = "left";
-          ctx.fillText(r.name, r.x + 8, r.y + 13);
-
-          // Desk + glowing monitor
-          ctx.fillStyle = "#334155";
-          ctx.fillRect(r.x + 42, r.y + 42, 40, 12);
-          ctx.fillStyle = "#090d18";
-          ctx.fillRect(r.x + 54, r.y + 32, 16, 10);
-          ctx.globalAlpha = Math.sin(tick * 0.07 + r.x) > 0 ? 0.95 : 0.65;
-          ctx.fillStyle = r.color;
-          ctx.fillRect(r.x + 56, r.y + 34, 12, 6);
-          ctx.globalAlpha = 1;
+      function setGate(mode) {
+        if (mode === "approved") {
+          gateStatus.textContent = "ONAYLANDI · YAYINDA";
+          gateText.textContent = "Onayınız işlendi. İlgili AI birimleri sonraki üretim aşamasına geçti.";
+          gateActions.style.display = "none";
+          gateReset.style.display = "inline";
+        } else if (mode === "delegated") {
+          gateStatus.textContent = "DELEGE EDİLDİ · OTONOM";
+          gateText.textContent = "Karar yetkisi Genel Müdür AI'ya devredildi. Süreç otonom ilerliyor.";
+          gateActions.style.display = "none";
+          gateReset.style.display = "inline";
+        } else {
+          gateStatus.textContent = "ONAYINIZ BEKLENİYOR";
+          gateText.textContent = "Genel Müdür AI yeni üretim çıktısını denetimden geçirdi. Canlıya alınsın mı?";
+          gateActions.style.display = "flex";
+          gateReset.style.display = "none";
         }
-
-        // Communication beams
-        for (let i = 0; i < agents.length; i++) {
-          const a = agents[i];
-          if (a.target === null) continue;
-          const b = agents[a.target];
-          ctx.save();
-          ctx.strokeStyle = "rgba(34,211,238,0.28)";
-          ctx.lineWidth = 1.5;
-          ctx.setLineDash([4, 4]);
-          ctx.lineDashOffset = -tick * 0.35;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y - 6);
-          ctx.lineTo(b.x, b.y - 6);
-          ctx.stroke();
-
-          const t = ((tick * 0.01 + i * 0.17) % 1);
-          const px = a.x + (b.x - a.x) * t;
-          const py = a.y - 6 + (b.y - a.y) * t;
-          ctx.fillStyle = "#22d3ee";
-          ctx.fillRect(px - 2.5, py - 2.5, 5, 5);
-          ctx.restore();
-        }
-
-        // Agents
-        for (let i = 0; i < agents.length; i++) {
-          const a = agents[i];
-          const dx = Math.sin(tick * 0.02 + i * 2) * 14;
-          const bob = Math.round(Math.sin(tick * 0.14 + i) * 1.5);
-          const px = Math.round(a.x + dx);
-          const py = Math.round(a.y + bob);
-
-          ctx.fillStyle = "rgba(0,0,0,0.4)";
-          ctx.fillRect(px - 8, Math.round(a.y) + 11, 16, 4);
-          ctx.fillStyle = "#1e293b";
-          ctx.fillRect(px - 5, py + 5, 4, 7);
-          ctx.fillRect(px + 1, py + 5, 4, 7);
-          ctx.fillStyle = a.shirt;
-          ctx.fillRect(px - 7, py - 4, 14, 10);
-          ctx.fillStyle = "#f1c27d";
-          ctx.fillRect(px - 6, py - 14, 12, 10);
-          ctx.fillStyle = "#0f172a";
-          ctx.fillRect(px - 7, py - 16, 14, 4);
-          ctx.fillRect(px - 3, py - 10, 2, 2);
-          ctx.fillRect(px + 1, py - 10, 2, 2);
-
-          ctx.fillStyle = "#070a12";
-          ctx.fillRect(px - 20, py - 28, 40, 11);
-          ctx.fillStyle = "#e2e8f0";
-          ctx.font = "bold 8px monospace";
-          ctx.textAlign = "center";
-          ctx.fillText(a.name, px, py - 20);
-        }
-
-        requestAnimationFrame(draw);
       }
-      draw();
-    })();
+      document.getElementById("btnApprove").addEventListener("click", function () { setGate("approved"); });
+      document.getElementById("btnDelegate").addEventListener("click", function () { setGate("delegated"); });
+      gateReset.addEventListener("click", function () { setGate("waiting"); });
 
-    // Lightweight TR / EN toggle
-    const en = {
-      brandSub: "Autonomous AI App Factory",
-      navHow: "How It Works",
-      navDepts: "AI Departments",
-      navVision: "Vision",
-      founderPanel: "Founder Panel",
-      eyebrow: "24/7 Market-Scanning Autonomous AI Company",
-      heroTitle1: "Not a single app —",
-      heroTitle2: "an autonomous AI app factory.",
-      heroDesc: "Kinexo is a next-generation software company that detects emerging mobile app and game trends early, models their commercial potential, and autonomously designs, builds, tests, and ships products using multi-model AI teams.",
-      ctaPanel: "Open Founder Control Center",
-      ctaHow: "Explore the Pipeline",
-      officeTitle: "Kinexo Pixel Virtual Office — Live Simulation",
-      officeFootLeft: "Autonomous inter-agent handoffs & QA loops",
-      m1: "Tracked Apps & Games",
-      m2: "Store Ranking Records",
-      m3: "Market Signals Captured",
-      m4: "Specialized AI Departments",
-      pipeTag: "Autonomous Pipeline",
-      pipeTitle: "From Market Signal to App Store & Google Play in 6 Steps",
-      pipeSub: "Human founders focus strictly on investment approvals and strategy while AI teams execute daily operations.",
-      s1t: "Early Trend Detection",
-      s1d: "Market research agents continuously scan store rankings and growth anomalies to surface rising niches early.",
-      s2t: "Competitor & Revenue Modeling",
-      s2d: "Reviews, velocity, estimated monthly revenue, and dev costs are analyzed to score every opportunity out of 100.",
-      s3t: "Founder Investment Gate",
-      s3d: "Founders review opportunity dossiers in the command center, comment, request deep research, and vote to approve.",
-      s4t: "Autonomous Design & Coding",
-      s4d: "Approved products are scoped by the AI PM; design and engineering agents build iOS, Android, and game modules in parallel.",
-      s5t: "Autonomous QA & Fix Loop",
-      s5d: "QA agents catch bugs and performance bottlenecks and automatically dispatch fix requests back to engineering agents.",
-      s6t: "Launch & Live Telemetry",
-      s6d: "ASO and marketing assets are finalized for store release while downloads, revenue, costs, and feedback are tracked live.",
-      deptTag: "Multi-Model Organization",
-      deptTitle: "8 Specialized AI Departments Operating Like a Real Company",
-      deptSub: "Each department runs on the AI model best suited to its craft, collaborating and reviewing work autonomously.",
-      d1t: "CEO & Executive",
-      d1d: "Strategic prioritization, investment briefs, and cross-department orchestration.",
-      d2t: "Market & Trend Research",
-      d2d: "Detecting early store momentum and emerging category signals across markets.",
-      d3t: "Competitor & Finance",
-      d3d: "Revenue/cost projections, competitor gaps, and ROI opportunity scoring.",
-      d4t: "Product Management",
-      d4d: "MVP scoping, user flows, differentiation, and sprint task breakdown.",
-      d5t: "Software & Game Dev",
-      d5d: "End-to-end autonomous coding and optimization for iOS, Android, and games.",
-      d6t: "Design Team",
-      d6d: "UI/UX screens, icons, game assets, and App Store / Google Play visuals.",
-      d7t: "QA & Quality Control",
-      d7d: "Automated testing, memory/performance checks, and direct fix requests.",
-      d8t: "Marketing & ASO",
-      d8d: "Multi-language ASO, launch copy, and organic growth campaigns.",
-      ctaTitle: "Minimal Human Overhead, Continuous Product Shipping",
-      ctaDesc: "Kinexo is built to operate lean and continuously convert emerging mobile app and game opportunities into revenue.",
-      ctaBtn: "Go to Founder Panel (panel.kinexo.app)",
-    };
+      // 3. Concrete Scenarios Switcher
+      var SCENARIOS = {
+        software_product: {
+          headline: "Fikirden Canlı Ürüne Otonom Geliştirme Hattı",
+          agents: "Mimar AI · Geliştirici AI · QA & Güvenlik AI",
+          trigger: "Yeni ürün hedefi veya teknik ister panele tanımlanır.",
+          auto: "Analist, mimar, yazılım ve test ajanları sırayla görev devrederek kodu, arayüzü ve testleri 7/24 üretir.",
+          control: "Canlıya çıkış öncesi güvenlik ve kalite özeti önünüze düşer; tek tıkla onaylar veya revizyon istersiniz."
+        },
+        marketing_growth: {
+          headline: "Kesintisiz Kampanya ve İçerik Üretim Stüdyosu",
+          agents: "Stratejist AI · İçerik AI · Performans Analisti AI",
+          trigger: "Hedef kitle, marka dili ve aylık büyüme KPI'ları girilir.",
+          auto: "Strateji, içerik, tasarım ve performans ajanları rakipleri izler, çok kanallı kampanya varlıklarını hazırlar.",
+          control: "Yayın takvimini tek ekrandan onaylayabilir ya da bütçe sınırları içinde tamamen delege edebilirsiniz."
+        },
+        finance_data: {
+          headline: "Yönetim Kurulu İçin Günlük Karar & Risk Merkezi",
+          agents: "Finans Analisti AI · Hukuk & Uyum AI · Raporlama AI",
+          trigger: "Finansal raporlar, pazar verileri veya sözleşmeler bağlanır.",
+          auto: "Araştırma, finans ve uyum ajanları verileri tarar, anomalileri ve yüksek getirili fırsatları sınıflandırır.",
+          control: "Her sabah özet karar dosyası panelinize düşer; kritik hamlelerde son onay yalnızca sizdedir."
+        },
+        operations_support: {
+          headline: "7/24 Çalışan Otonom Operasyon & Destek Birimi",
+          agents: "Operasyon AI · Müşteri Destek AI · Tedarik AI",
+          trigger: "Sipariş, stok, tedarik ve müşteri kanalları panele entegre edilir.",
+          auto: "Operasyon ajanları müşteri taleplerini anında yanıtlar, stok ve fiyat optimizasyonlarını kesintisiz yürütür.",
+          control: "Belirlediğiniz eşiklerin üzerindeki iade, indirim veya tedarik kararları anında onayınıza sunulur."
+        }
+      };
 
-    const tr = {};
-    document.querySelectorAll("[data-i18n]").forEach((el) => {
-      tr[el.getAttribute("data-i18n")] = el.textContent;
-    });
-
-    let currentLang = "tr";
-    const btn = document.getElementById("langToggle");
-    btn.addEventListener("click", () => {
-      currentLang = currentLang === "tr" ? "en" : "tr";
-      const dict = currentLang === "en" ? en : tr;
-      document.documentElement.lang = currentLang;
-      btn.textContent = currentLang === "tr" ? "EN" : "TR";
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.getAttribute("data-i18n");
-        if (dict[key]) el.textContent = dict[key];
+      var currentScenario = "software_product";
+      var tabs = document.querySelectorAll("#scenarioTabs .scenario-tab");
+      tabs.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          currentScenario = btn.getAttribute("data-scenario");
+          var sc = SCENARIOS[currentScenario];
+          if (!sc) return;
+          tabs.forEach(function (b) { b.classList.toggle("active", b === btn); });
+          document.getElementById("scHeadline").textContent = sc.headline;
+          document.getElementById("scAgents").textContent = sc.agents;
+          document.getElementById("scTrigger").textContent = sc.trigger;
+          document.getElementById("scAuto").textContent = sc.auto;
+          document.getElementById("scControl").textContent = sc.control;
+        });
       });
-    });
+
+      document.getElementById("scSelectBtn").addEventListener("click", function () {
+        document.getElementById("fUseCase").value = currentScenario;
+      });
+
+      // 4. Request Form Submission -> https://api.kinexo.app/api/public/factory-request
+      var form = document.getElementById("factoryForm");
+      var errBox = document.getElementById("formError");
+      var successBox = document.getElementById("formSuccess");
+      var refCodeEl = document.getElementById("refCode");
+      var submitBtn = document.getElementById("submitBtn");
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        errBox.style.display = "none";
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Talebiniz İletiliyor...";
+
+        var payload = {
+          fullName: document.getElementById("fFullName").value.trim(),
+          email: document.getElementById("fEmail").value.trim(),
+          company: document.getElementById("fCompany").value.trim(),
+          phone: document.getElementById("fPhone").value.trim(),
+          useCase: document.getElementById("fUseCase").value,
+          teamScale: document.getElementById("fScale").value,
+          notes: document.getElementById("fNotes").value.trim(),
+          website: document.getElementById("fWebsite").value
+        };
+
+        fetch("https://api.kinexo.app/api/public/factory-request", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+              if (!res.ok) throw new Error(data.error || "Talebiniz şu an iletilemedi.");
+              return data;
+            });
+          })
+          .then(function (data) {
+            refCodeEl.textContent = data.referenceCode || "KNX-OK";
+            form.reset();
+            form.style.display = "none";
+            successBox.style.display = "block";
+          })
+          .catch(function (err) {
+            errBox.textContent = err.message || "Bağlantı hatası oluştu. Lütfen tekrar deneyin.";
+            errBox.style.display = "block";
+          })
+          .finally(function () {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Özel Demo & Lisans Bilgisi İste ↗";
+          });
+      });
+
+      document.getElementById("newRequestBtn").addEventListener("click", function () {
+        successBox.style.display = "none";
+        form.style.display = "block";
+      });
+    })();
   </script>
 </body>
 </html>
